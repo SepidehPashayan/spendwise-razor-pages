@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] – SpendWise</title>
+    <script>
+        try {
+            var saved = localStorage.getItem('theme');
+
+            if (saved === 'dark' || saved === 'light') {
+                document.documentElement.setAttribute('data-theme', saved);
+            }
+        } catch (e) { }
+    </script>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+</head>
+
+<body>
+    <div class="app" id="top">
+        <aside class="side">
+            <div class="brand">
+                <div class="logo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 17l6-6 4 4 8-8"></path>
+                        <path d="M15 7h6v6"></path>
+                    </svg>
+                </div>
+                SpendWise
+            </div>
+
+            <nav id="nav">
+                <a href="#top" class="active">📊 Dashboard</a>
+                <a href="#analytics">📈 Analytics</a>
+                <a href="#formCard">➕ Add expense</a>
+                <a href="#expenses">🧾 All expenses</a>
+            </nav>
+
+            <a class="btn new-btn" asp-page="/Index" asp-fragment="formCard">+ New</a>
+
+            <div class="spacer"></div>
+
+            <button class="btn ghost" id="themeBtn" type="button">🌙 Switch to dark</button>
+        </aside>
+
+        <main>
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

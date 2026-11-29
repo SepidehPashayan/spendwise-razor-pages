@@ -1,0 +1,251 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="top">
+    <h1>Dashboard</h1>
+    <div class="search">
+        <span>🔍</span>
+        <input form="filterForm" name="q" type="search" value="@Model.Q" placeholder="Search by title…" aria-label="Search expenses by title" data-autosubmit>
+    </div>
+</div>
+
+<form id="filterForm" method="get" asp-page="/Index" asp-fragment="expenses">
+    <button type="submit" hidden>Apply</button>
+</form>
+
+<div class="alert @(Model.OverLimit ? "show" : "")" role="alert">@Model.AlertMessage</div>
+
+<div class="grid">
+    <div class="card stat c3">
+        <small>Total spent</small>
+        <strong>@Format.Money(Model.Total)</strong>
+        <span class="sub">All time</span>
+    </div>
+
+    <div class="card stat c3">
+        <small>This month</small>
+        <strong>@Format.Money(Model.MonthTotal)</strong>
+        <span class="sub">@Model.MonthCount @(Model.MonthCount == 1 ? "expense" : "expenses")</span>
+    </div>
+
+    <div class="card stat c3">
+        <small>Transactions</small>
+        <strong>@Model.Expenses.Count</strong>
+        <span class="sub">@Model.EssentialCount essential · @(Model.Expenses.Count - Model.EssentialCount) non-essential</span>
+    </div>
+
+    <div class="card stat c3 @(Model.OverLimit ? "over" : "")" id="limitCard">
+        <small>Monthly limit</small>
+        <div class="bar"><i style="width: @Model.LimitPercent"></i></div>
+        <span class="sub msg">@Model.LimitMessage</span>
+
+        <form method="post" asp-page-handler="Limit" novalidate>
+            <div class="lim">
+                <input asp-for="Limit.Amount" type="number" min="0" step="0.01" placeholder="Set limit" aria-label="Monthly limit">
+                <button class="btn" type="submit">Set</button>
+            </div>
+            <span asp-validation-for="Limit.Amount" class="err"></span>
+        </form>
+    </div>
+
+    <div class="card donut-card" id="analytics">
+        <h2>Spending by category</h2>
+        <div class="donut-body">
+            <div id="donut">@Html.Raw(Model.DonutSvg)</div>
+            <div class="legend" id="legend">@Html.Raw(Model.DonutLegend)</div>
+        </div>
+    </div>
+
+    <div class="card trend-card">
+        <h2>Analytics · last 6 months</h2>
+        <div class="key">
+            <span><i style="background: var(--a)"></i>Essential</span>
+            <span><i style="background: var(--a2)"></i>Non-essential</span>
+        </div>
+        <div id="trend">@Html.Raw(Model.TrendSvg)</div>
+    </div>
+
+    <div class="card form-card" id="formCard">
+        <h2>@(Model.IsEditing ? "Edit expense" : "Add expense")</h2>
+
+        <form method="post" asp-page-handler="Save" asp-fragment="formCard" novalidate>
+            <input type="hidden" asp-for="Expense.Id">
+
+            <div class="field">
+                <label asp-for="Expense.Title">Title</label>
+                <input asp-for="Expense.Title" maxlength="60" placeholder="e.g. Grocery shopping" autocomplete="off">
+                <span asp-validation-for="Expense.Title" class="err"></span>
+            </div>
+
+            <div class="two">
+                <div class="field">
+                    <label asp-for="Expense.Amount">Amount ($)</label>
+                    <input asp-for="Expense.Amount" type="number" step="0.01" min="0" placeholder="0.00">
+                    <span asp-validation-for="Expense.Amount" class="err"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="Expense.Date">Date</label>
+                    <input asp-for="Expense.Date" type="date">
+                    <span asp-validation-for="Expense.Date" class="err"></span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label asp-for="Expense.Category">Category</label>
+                <select asp-for="Expense.Category" asp-items="Model.CategoryItems">
+                    <option value="">Select a category</option>
+                </select>
+                <span asp-validation-for="Expense.Category" class="err"></span>
+            </div>
+
+            <fieldset class="field">
+                <legend>Type</legend>
+                <div class="seg">
+                    <label>
+                        <input type="radio" asp-for="Expense.Type" value="essential">
+                        <span>Essential</span>
+                    </label>
+                    <label>
+                        <input type="radio" asp-for="Expense.Type" value="non-essential">
+                        <span>Non-essential</span>
+                    </label>
+                </div>
+                <span asp-validation-for="Expense.Type" class="err"></span>
+            </fieldset>
+
+            <div class="field">
+                <label asp-for="Expense.Notes">Notes</label>
+                <textarea asp-for="Expense.Notes" maxlength="200" placeholder="Optional details"></textarea>
+                <span asp-validation-for="Expense.Notes" class="err"></span>
+            </div>
+
+            <div class="actions">
+                <button class="btn" type="submit">@(Model.IsEditing ? "Save changes" : "Add expense")</button>
+
+                @if (Model.IsEditing)
+                {
+                    <a class="btn ghost" asp-page="/Index" asp-fragment="formCard">Cancel</a>
+                }
+            </div>
+        </form>
+    </div>
+
+    <div class="card list-card" id="expenses">
+        <h2>All expenses</h2>
+
+        <div class="toolbar">
+            <label>
+                Category
+                <select form="filterForm" name="category" data-autosubmit>
+                    <option value="all" selected="@(Model.FilterCategory == "all")">All categories</option>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.Name" selected="@(Model.FilterCategory == c.Name)">@c.Name</option>
+                    }
+                </select>
+            </label>
+            <label>
+                Type
+                <select form="filterForm" name="type" data-autosubmit>
+                    <option value="all" selected="@(Model.FilterType == "all")">All types</option>
+                    <option value="essential" selected="@(Model.FilterType == "essential")">Essential</option>
+                    <option value="non-essential" selected="@(Model.FilterType == "non-essential")">Non-essential</option>
+                </select>
+            </label>
+            <label>
+                Sort by
+                <select form="filterForm" name="sort" data-autosubmit>
+                    <option value="new" selected="@(Model.Sort == "new")">Newest first</option>
+                    <option value="old" selected="@(Model.Sort == "old")">Oldest first</option>
+                    <option value="high" selected="@(Model.Sort == "high")">Amount: high to low</option>
+                    <option value="low" selected="@(Model.Sort == "low")">Amount: low to high</option>
+                </select>
+            </label>
+            <label>
+                From
+                <input form="filterForm" name="from" type="date" value="@Model.From?.ToString("yyyy-MM-dd")" data-autosubmit>
+            </label>
+            <label>
+                To
+                <input form="filterForm" name="to" type="date" value="@Model.To?.ToString("yyyy-MM-dd")" data-autosubmit>
+            </label>
+        </div>
+
+        <div class="meta">
+            <span>Showing @Model.Visible.Count of @Model.Expenses.Count · @Format.Money(Model.VisibleTotal)</span>
+            <div>
+                <a class="mini" asp-page="/Index" asp-fragment="expenses">Clear filters</a>
+
+                @if (Model.Visible.Count == 0)
+                {
+                    <button class="mini" type="button" disabled>Export CSV</button>
+                }
+                else
+                {
+                    <a class="mini" href="@Url.Page("/Index", "Export", Model.FilterRoute)">Export CSV</a>
+                }
+            </div>
+        </div>
+
+        <div id="list">
+            @if (Model.Expenses.Count == 0)
+            {
+                <div class="empty">
+                    <span>No expenses yet. Add your first one using the form.</span>
+                    <form method="post" asp-page-handler="Sample">
+                        <button class="btn ghost" type="submit">Load sample data</button>
+                    </form>
+                </div>
+            }
+            else if (Model.Visible.Count == 0)
+            {
+                <div class="empty"><span>No expenses match your filters.</span></div>
+            }
+            else
+            {
+                @foreach (var item in Model.Visible)
+                {
+                    var category = Model.CategoryOf(item.Category);
+                    var essential = item.Type == "essential";
+
+                    <div class="row">
+                        <div class="ico" style="background: color-mix(in srgb, @category.Color 20%, transparent)">@category.Icon</div>
+
+                        <div class="info">
+                            <b>@item.Title</b>
+                            <small>@item.Category · @Format.Day(item.Date)</small>
+                            @if (!string.IsNullOrEmpty(item.Notes))
+                            {
+                                <em>@item.Notes</em>
+                            }
+                        </div>
+
+                        <span class="badge @(essential ? "" : "n")">@(essential ? "Essential" : "Non-essential")</span>
+                        <span class="amt">-@Format.Money(item.Amount)</span>
+
+                        <div class="acts">
+                            <a class="mini" asp-page="/Index" asp-page-handler="Edit" asp-route-id="@item.Id" asp-fragment="formCard">Edit</a>
+
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@item.Id" data-confirm="Delete this expense?">
+                                <button class="mini del" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="toast show auto" role="status">@Model.Message</div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "f61a5a78-3ede-43cc-96ef-afdb39eda512",
+    "title": "bus",
+    "amount": 10,
+    "category": "Transport",
+    "date": "2026-11-29T00:00:00",
+    "type": "essential",
+    "notes": null
+  },
+  {
+    "id": "648021c2-8835-4ad6-8999-1e31a2b3e5fc",
+    "title": "pizza",
+    "amount": 20,
+    "category": "Food",
+    "date": "2026-11-29T00:00:00",
+    "type": "non-essential",
+    "notes": "a good day"
+  },
+  {
+    "id": "cadba1a8-aa92-4489-a99e-2ad221dc4511",
+    "title": "dress",
+    "amount": 80,
+    "category": "Clothing",
+    "date": "2026-11-29T00:00:00",
+    "type": "non-essential",
+    "notes": "a red dress foe wedding"
+  }
+]

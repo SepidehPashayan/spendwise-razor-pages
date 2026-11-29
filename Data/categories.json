@@ -1,0 +1,9 @@
+[
+  { "name": "Food", "icon": "🍔", "color": "#ec4899" },
+  { "name": "Transport", "icon": "🚗", "color": "#f59e0b" },
+  { "name": "Clothing", "icon": "👕", "color": "#8b5cf6" },
+  { "name": "Education", "icon": "📚", "color": "#3b82f6" },
+  { "name": "Health", "icon": "💊", "color": "#14b8a6" },
+  { "name": "Entertainment", "icon": "🎮", "color": "#f97316" },
+  { "name": "Other", "icon": "✨", "color": "#94a3b8" }
+]
