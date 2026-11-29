@@ -220,7 +220,7 @@ ExpenseManager/
 
 ## 👩‍💻 Author
 
-**Sepideh Pashayan**, Computer Engineering student
+**Sepideh Pashayan**
 
 ---
 
